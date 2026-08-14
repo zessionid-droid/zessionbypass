@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Xbypass – Delta 5 Detik</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0b0e14;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #00ffcc;
+            padding: 16px;
+        }
+        .container {
+            background: #141a22;
+            padding: 30px 25px;
+            border-radius: 24px;
+            box-shadow: 0 0 40px #00ffcc33;
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid #00ffcc55;
+        }
+        h1 {
+            font-size: 28px;
+            letter-spacing: 3px;
+            color: #00ffcc;
+            text-shadow: 0 0 20px #00ffcc88;
+            margin-bottom: 4px;
+        }
+        .sub {
+            color: #8899aa;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .key-box {
+            background: #0f141c;
+            padding: 18px 12px;
+            border-radius: 14px;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ffdd77;
+            border: 1px dashed #00ffcc66;
+            margin-bottom: 18px;
+            word-break: break-all;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: all;
+        }
+        .timer {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6666;
+            margin-bottom: 18px;
+        }
+        .btn {
+            background: #00ffcc;
+            color: #0b0e14;
+            border: none;
+            padding: 16px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 0 30px #00ffcc66;
+            letter-spacing: 1px;
+        }
+        .btn:active {
+            transform: scale(0.94);
+            background: #00ddaa;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .footer {
+            margin-top: 22px;
+            font-size: 13px;
+            color: #556677;
+        }
+        .footer span {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+        .copy-btn {
+            background: #2a3344;
+            color: #00ffcc;
+            border: 1px solid #00ffcc44;
+            padding: 10px 14px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-top: 8px;
+            width: 100%;
+        }
+        .copy-btn:active {
+            background: #00ffcc22;
+        }
+        .copied-toast {
+            color: #88ffaa;
+            font-size: 13px;
+            margin-top: 6px;
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .copied-toast.show {
+            opacity: 1;
+        }
+        .status-badge {
+            background: #1f2a33;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            color: #aabbcc;
+            display: inline-block;
+            margin-bottom: 16px;
+            border: 1px solid #00ffcc33;
+        }
+        .status-badge span {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐱 XBYPASS</h1>
+    <div class="sub">Delta Executor – Key 5 Detik</div>
+    <div class="status-badge">⚡ <span>Online</span> • Siap Pakai</div>
+
+    <div class="key-box" id="keyDisplay">🔑 Tekan Generate</div>
+    <div class="timer" id="timerDisplay">⏱️ 0s</div>
+
+    <button class="btn" id="genBtn">⚡ Generate Key</button>
+    <button class="copy-btn" id="copyBtn">📋 Salin Key</button>
+    <div class="copied-toast" id="copiedToast">✔️ Key disalin!</div>
+
+    <div class="footer">Made by <span>CATShadow</span> for Butter</div>
+</div>
+
+<script>
+    (function() {
+        const keyDisplay = document.getElementById('keyDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const genBtn = document.getElementById('genBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const copiedToast = document.getElementById('copiedToast');
+
+        let currentKey = '';
+        let countdown = null;
+
+        async function sha256(str) {
+            const buf = new TextEncoder().encode(str);
+            const hash = await crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function generateKey() {
+            const raw = `XBP-${Date.now()}-${Math.random()}-${performance.now()}`;
+            const hash = await sha256(raw);
+            const k = hash.toUpperCase().slice(0, 16);
+            return `⚡${k.slice(0,4)}-${k.slice(4,8)}-${k.slice(8,12)}-${k.slice(12,16)}`;
+        }
+
+        function startTimer(seconds) {
+            if (countdown) clearInterval(countdown);
+            let remaining = seconds;
+            timerDisplay.textContent = `⏱️ ${remaining}s`;
+            timerDisplay.style.color = '#ff6666';
+
+            countdown = setInterval(() => {
+                remaining--;
+                timerDisplay.textContent = `⏱️ ${remaining}s`;
+                if (remaining <= 0) {
+                    clearInterval(countdown);
+                    timerDisplay.textContent = '⏱️ 0s (habis)';
+                    timerDisplay.style.color = '#ff2222';
+                    keyDisplay.textContent = '❌ Key kedaluwarsa';
+                    genBtn.disabled = false;
+                    currentKey = '';
+                }
+            }, 1000);
+        }
+
+        async function handleGenerate() {
+            genBtn.disabled = true;
+            keyDisplay.textContent = '⏳ Menghasilkan...';
+            currentKey = '';
+
+            const key = await generateKey();
+            currentKey = key;
+            keyDisplay.textContent = key;
+            startTimer(5);
+
+            setTimeout(() => {
+                genBtn.disabled = false;
+            }, 5000);
+        }
+
+        function handleCopy() {
+            if (!currentKey || currentKey.includes('❌') || currentKey.includes('⏳')) {
+                copiedToast.textContent = '⚠️ Tidak ada key valid!';
+                copiedToast.classList.add('show');
+                setTimeout(() => copiedToast.classList.remove('show'), 1500);
+                return;
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentKey).then(() => {
+                    copiedToast.textContent = '✔️ Key disalin!';
+                    copiedToast.classList.add('show');
+                    setTimeout(() => copiedToast.classList.remove('show'), 1500);
+                }).catch(() => fallbackCopy(currentKey));
+            } else {
+                fallbackCopy(currentKey);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.left = '-9999px';
+            area.style.top = '-9999px';
+            document.body.appendChild(area);
+            area.select();
+            try {
+                document.execCommand('copy');
+                copiedToast.textContent = '✔️ Key disalin!';
+            } catch {
+                copiedToast.textContent = '❌ Gagal menyalin';
+            }
+            document.body.removeChild(area);
+            copiedToast.classList.add('show');
+            setTimeout(() => copiedToast.classList.remove('show'), 1500);
+        }
+
+        genBtn.addEventListener('click', handleGenerate);
+        copyBtn.addEventListener('click', handleCopy);
+
+        // Auto-generate saat pertama kali buka (opsional)
+        // window.addEventListener('load', handleGenerate);
+    })();
+</script>
+
+</body>
+</html>
